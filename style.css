@@ -143,3 +143,18 @@ body {
     min-height: 120px;
   }
 }
+
+/*changes */
+:root {
+  --accent: #db2777; /* pink theme, try your favourite colour */
+}
+
+.task-card:hover {
+  transform: translateY(-3px);
+}
+
+.app-footer {
+  text-align: center;
+  padding: 16px;
+  color: var(--muted);
+}

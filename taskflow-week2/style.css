@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; background: #f4f5f7; color: #1f2933; }
+header { text-align: center; margin-bottom: 24px; }
+form { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+input, select, button { font: inherit; padding: 8px 12px; border: 1px solid #cbd2d9; border-radius: 6px; background: #fff; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.35; cursor: default; }
+#board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1000px; margin: 0 auto; }
+.column { background: #e4e7eb; border-radius: 10px; padding: 12px; }
+.column h2 { margin: 0 0 12px; font-size: 1.1rem; }
+.count { float: right; background: #fff; border-radius: 12px; padding: 0 10px; }
+.card { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 10px; border-left: 5px solid; }
+.card.low { border-color: #3ebd93; }
+.card.medium { border-color: #f0b429; }
+.card.high { border-color: #e12d39; }
+.card-title { margin: 0 0 4px; overflow-wrap: anywhere; }
+.card-priority { font-size: 0.8rem; color: #616e7c; text-transform: capitalize; }
+.card-actions { display: flex; gap: 6px; margin-top: 8px; }
+.card-actions button { padding: 4px 10px; }
+@media (max-width: 700px) { #board { grid-template-columns: 1fr; } }

@@ -1,151 +1,140 @@
-// The tasks array is the single source of truth.
-// Change the array, then call render(). Never edit the cards directly.
-const STATUSES = ['todo', 'doing', 'done'];
-
-let tasks = [
-  { id: 1, title: 'Revise for exams', priority: 'high', due: '2026-12-28', status: 'todo' },
-  { id: 2, title: 'Write project README', priority: 'low', due: '2026-12-30', status: 'todo' },
-  { id: 3, title: 'Build Kanban layout', priority: 'high', due: '2026-12-26', status: 'doing' },
-  { id: 4, title: 'Style task cards', priority: 'medium', due: '2026-12-27', status: 'doing' },
-  { id: 5, title: 'Set up project folder', priority: 'medium', due: '2026-12-22', status: 'done' },
-  { id: 6, title: 'Initialise Git repository', priority: 'low', due: '2026-12-22', status: 'done' },
-];
-
-const board = document.getElementById('board');
-const form = document.getElementById('task-form');
-const titleInput = document.getElementById('task-input');
-const priorityInput = document.getElementById('task-priority');
-const dueInput = document.getElementById('task-due');
-
-function formatDate(value) {
-  const date = new Date(value + 'T00:00:00');
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+:root {
+  --bg: #f4f5f7;
+  --column-bg: #e4e7eb;
+  --surface: #ffffff;
+  --text: #1f2933;
+  --muted: #616e7c;
+  --theme: #4f46e5;
+  --priority-low: #16a34a;
+  --priority-medium: #f59e0b;
+  --priority-high: #dc2626;
 }
 
-function capitalise(word) {
-  return word.charAt(0).toUpperCase() + word.slice(1);
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
 }
 
-function makeButton(label, action, description, disabled) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = label;
-  button.dataset.action = action;
-  button.title = description;
-  button.setAttribute('aria-label', description);
-  button.disabled = disabled;
-  return button;
+.app-header {
+  background: var(--theme);
+  color: #fff;
+  padding: 20px 24px;
 }
 
-function createCard(task) {
-  const card = document.createElement('article');
-  card.className = 'task-card';
-  card.dataset.id = task.id;
+.app-name { margin: 0 0 12px; }
 
-  // textContent keeps what the user types as plain text, not HTML.
-  const title = document.createElement('h3');
-  title.className = 'task-title';
-  title.textContent = task.title;
-
-  const priority = document.createElement('span');
-  priority.className = `priority priority-${task.priority}`;
-  priority.textContent = capitalise(task.priority);
-
-  card.append(title, priority);
-
-  if (task.due) {
-    const date = document.createElement('p');
-    date.className = 'task-date';
-    date.append('Due: ');
-    const time = document.createElement('time');
-    time.dateTime = task.due;
-    time.textContent = formatDate(task.due);
-    date.append(time);
-    card.append(date);
-  }
-
-  const index = STATUSES.indexOf(task.status);
-  const actions = document.createElement('div');
-  actions.className = 'card-actions';
-  actions.append(
-    makeButton('←', 'left', 'Move left', index === 0),
-    makeButton('→', 'right', 'Move right', index === STATUSES.length - 1),
-    makeButton('Delete', 'delete', 'Delete task', false)
-  );
-  card.append(actions);
-
-  return card;
+.task-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-// Clears every column and redraws it from the tasks array.
-function render() {
-  document.querySelectorAll('.column').forEach((column) => {
-    const status = column.dataset.status;
-    const matching = tasks.filter((task) => task.status === status);
-
-    column.querySelectorAll('.task-card').forEach((card) => card.remove());
-    matching.forEach((task) => column.append(createCard(task)));
-    column.querySelector('.task-count').textContent = `(${matching.length})`;
-  });
+.task-form input,
+.task-form select {
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
 }
 
-// Add a task
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
+.task-form input[type="text"] { flex: 1 1 220px; }
 
-  const title = titleInput.value.trim();
-  if (!title) {
-    titleInput.focus();
-    return;
-  }
+.task-form button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--theme);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
 
-  tasks.push({
-    id: Date.now(),
-    title,
-    priority: priorityInput.value,
-    due: dueInput.value,
-    status: 'todo',
-  });
+.task-form button:hover { background: #e0e7ff; }
 
-  form.reset();
-  render();
-});
+.board {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: start;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px;
+}
 
-// Move or delete: one click listener for the whole board (event delegation)
-board.addEventListener('click', (event) => {
-  const button = event.target.closest('button[data-action]');
-  if (!button) return;
+.column {
+  background: var(--column-bg);
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 160px;
+}
 
-  const id = Number(button.closest('.task-card').dataset.id);
-  const task = tasks.find((item) => item.id === id);
-  if (!task) return;
+.column-title { margin: 0 0 12px; font-size: 1.1rem; }
 
-  const action = button.dataset.action;
+.task-count { color: var(--muted); font-weight: 400; }
 
-  if (action === 'delete') {
-    if (confirm(`Delete "${task.title}"?`)) {
-      tasks = tasks.filter((item) => item.id !== id);
-    }
-  } else {
-    const step = action === 'right' ? 1 : -1;
-    const next = STATUSES[STATUSES.indexOf(task.status) + step];
-    if (next) task.status = next;
-  }
+.task-card {
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
 
-  render();
-});
+.task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
 
-// Stretch goal: double-click a title to edit it.
-board.addEventListener('dblclick', (event) => {
-  if (!event.target.classList.contains('task-title')) return;
+.task-title { margin: 0 0 8px; font-size: 1rem; overflow-wrap: anywhere; }
 
-  const id = Number(event.target.closest('.task-card').dataset.id);
-  const task = tasks.find((item) => item.id === id);
-  const newTitle = prompt('Edit task title:', task.title);
-  if (newTitle && newTitle.trim()) {
-    task.title = newTitle.trim();
-    render();
-  }
-});
+.priority {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
 
-render();
+.priority-low { background: var(--priority-low); }
+.priority-medium { background: var(--priority-medium); }
+.priority-high { background: var(--priority-high); }
+
+.task-date { margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+.card-actions { display: flex; gap: 6px; margin-top: 10px; }
+
+.card-actions button {
+  padding: 4px 10px;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.card-actions button:hover:not(:disabled) { background: #f3f4f6; }
+.card-actions button:disabled { opacity: 0.35; cursor: not-allowed; }
+.card-actions button[data-action="delete"] { margin-left: auto; color: var(--priority-high); }
+
+.app-footer {
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (max-width: 700px) {
+  .board { grid-template-columns: 1fr; }
+}
